@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diseño & Desarrollo Web</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&display=swap"
+          rel="stylesheet">
+    <style>
+        :root {
+            --dev-bg: #0a0a0c;
+            --dev-fg: #eef1ee;
+            --dev-accent: #5cffb1;
+            --des-bg: #f7f5f0;
+            --des-fg: #1c1a17;
+            --des-accent: #FBDDFC;
+            --handle-size: 56px;
+            --photo-w: 36vw;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            height: 100%;
+            background: #000;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+
+        .stage {
+            position: relative;
+            width: 100vw;
+            height: 100dvh;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #desBg {
+            position: absolute;
+            inset: 0;
+            background: var(--des-bg);
+            z-index: 0;
+        }
+
+        #devBg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 50%;
+            background: var(--dev-bg);
+            z-index: 1;
+            will-change: width;
+        }
+
+        .clip {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            overflow: hidden;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        #devClip {
+            left: 0;
+            width: 50%;
+        }
+
+        #desClip {
+            right: 0;
+            width: 50%;
+        }
+
+        .photo {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            width: var(--photo-w);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity .05s linear;
+        }
+
+        #devClip .photo {
+            right: 0;
+        }
+
+        #desClip .photo {
+            left: 0;
+        }
+
+        .bust-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+        }
+
+        .side {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            padding: 0 8vw;
+            pointer-events: none;
+        }
+
+        .side-design {
+            justify-content: center;
+            text-align: center;
+            color: var(--des-fg);
+            z-index: 3;
+        }
+
+        .side-dev {
+            justify-content: center;
+            text-align: center;
+            color: var(--dev-fg);
+            z-index: 4;
+        }
+
+        .side .inner {
+            max-width: 380px;
+            pointer-events: all;
+            transition: opacity .3s ease, transform .3s ease, filter .3s ease;
+            transform-origin: center;
+        }
+
+        .eyebrow {
+            font-size: 13px;
+            letter-spacing: .04em;
+            line-height: 1.6;
+            margin: 0 0 28px;
+            opacity: .85;
+            text-shadow: 0 1px 12px rgba(0, 0, 0, .15);
+        }
+
+        .side-dev .eyebrow {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .side-design .eyebrow {
+            font-family: 'Inter', sans-serif;
+            font-style: italic;
+        }
+
+        .name {
+            margin: 0 0 6px;
+            font-weight: 600;
+            letter-spacing: .02em;
+        }
+
+        .side-dev .name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(22px, 2.4vw, 30px);
+        }
+
+        .side-design .name {
+            font-family: 'Fraunces', serif;
+            font-style: italic;
+            font-weight: 500;
+            font-size: clamp(26px, 2.8vw, 34px);
+        }
+
+        .role {
+            margin: 0 0 30px;
+            font-size: 13px;
+            opacity: .65;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: .03em;
+        }
+
+        .side-design .role {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            padding: 13px 26px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: .03em;
+            cursor: pointer;
+            transition: transform .25s ease, opacity .25s ease;
+            font-family: 'Inter', sans-serif;
+            text-decoration: none;
+        }
+
+        .side-dev .cta {
+            background: var(--dev-accent);
+            color: #605959;
+            /*border: 1px solid var(--dev-accent);*/
+            border-radius: 999px;
+            text-decoration: none;
+        }
+
+        .side-dev .cta:hover {
+            background: var(--dev-accent);
+            color: var(--dev-bg);
+        }
+
+        .side-design .cta {
+            background: var(--des-accent);
+            color: #605959;
+            border-radius: 999px;
+            flex-direction: row-reverse;
+        }
+
+        .side-design .cta:hover {
+            filter: brightness(1.08);
+            color: var(--dev-bg);
+        }
+
+        .handle-track {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 0;
+            z-index: 6;
+            pointer-events: none;
+        }
+
+        .divider-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 1px;
+            background: rgba(255, 255, 255, .3);
+        }
+
+        .handle {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translate(-50%, -50%);
+            width: var(--handle-size);
+            height: var(--handle-size);
+            border-radius: 50%;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: all;
+            cursor: ew-resize;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, .4);
+            touch-action: none;
+        }
+
+        .handle:focus-visible {
+            outline: 3px solid #fff;
+            outline-offset: 4px;
+        }
+
+        .handle svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .logo-badge {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, calc(-50% - 110px));
+            width: 150px;
+            height: 150px;
+            z-index: 7;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .logo-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 150px;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-layer img {
+            width: 88%;
+            height: 88%;
+            object-fit: contain;
+        }
+
+        #logoDesignLayer {
+            z-index: 1;
+            position: relative;
+        }
+        #logoDesignLayer::after{
+            content: ''; position: absolute; inset: 0;
+            /*background: var(--des-accent);*/
+            mix-blend-mode: color; pointer-events: none;
+        }
+
+        #logoDevClip {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            z-index: 2;
+            overflow: hidden;
+            width: 0;
+            will-change: width;
+        }
+        #logoDevClip::after{
+            content: ''; position: absolute; inset: 0;
+            /*background: var(--dev-accent);*/
+            mix-blend-mode: color; pointer-events: none;
+        }
+
+        #logoDevClip .logo-layer {
+            width: 150px;
+        }
+
+        .drag-hint {
+            position: absolute;
+            bottom: 26px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: .08em;
+            color: rgba(255, 255, 255, .6);
+            pointer-events: none;
+            white-space: nowrap;
+            transition: opacity .3s ease;
+            mix-blend-mode: difference;
+        }
+
+        .mobile-jump {
+            display: none;
+        }
+
+        @media (max-width: 640px) {
+            .side .inner {
+                max-width: 220px;
+            }
+
+            .side {
+                padding: 0 6vw;
+            }
+
+            .drag-hint {
+                display: none;
+            }
+
+            :root {
+                --photo-w: 50vw;
+            }
+
+            .mobile-jump {
+                display: flex;
+                position: absolute;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                gap: 8px;
+                z-index: 8;
+            }
+
+            .mobile-jump button {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 10px;
+                letter-spacing: .05em;
+                padding: 8px 12px;
+                border-radius: 999px;
+                border: 1px solid rgba(255, 255, 255, .4);
+                background: rgba(0, 0, 0, .35);
+                color: #fff;
+                backdrop-filter: blur(4px);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .cta, .logo-badge path {
+                transition: none;
+            }
+        }
+
+        .note {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            z-index: 10;
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            color: rgba(255, 255, 255, .5);
+            background: rgba(0, 0, 0, .4);
+            padding: 6px 10px;
+            border-radius: 4px;
+            max-width: 280px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+
+<div class="stage" id="stage" aria-label="Selector de perfil: arrastrá el punto central o usá las flechas">
+
+    <div id="desBg"></div>
+    <div id="devBg"></div>
+
+    <div class="clip" id="devClip">
+        <div class="photo">
+            <img class="bust-img" src="assets/wilson.png" alt="Wilson Muñoz">
+        </div>
+    </div>
+    <div class="clip" id="desClip">
+        <div class="photo">
+            <img class="bust-img" src="assets/eva.jpg" alt="Eva Ferretti">
+        </div>
+    </div>
+
+    <div class="side side-design" id="desPanel">
+        <div class="inner">
+            <p class="eyebrow">Creamos diseños elegantes<br>y modernos para tu<br>negocio o emprendimiento</p>
+            <p class="name">Eva Ferretti</p>
+            <p class="role">[Diseñadora gráfica &amp; web]</p>
+            <a class="cta">Ingresar a mi perfil </a>
+        </div>
+    </div>
+
+    <div class="side side-dev" id="devPanel">
+        <div class="inner">
+            <p class="eyebrow">Desarrollamos páginas webs pensadas para cada nececidad</p>
+            <p class="name">Wilson Muñoz</p>
+            <p class="role">[Desarrollador web]</p>
+            <a class="cta"> Ingresar a mi perfil</a>
+        </div>
+    </div>
+
+    <div class="handle-track" id="track">
+        <div class="divider-line" id="line"></div>
+        <div class="handle" id="handle" tabindex="0" role="slider"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"
+             aria-label="Arrastrá para ver el perfil de desarrollo o diseño">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0c" stroke-width="2">
+                <path d="M8 5l-5 7 5 7M16 5l5 7-5 7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="logo-badge" id="logoBadge">
+        <div class="logo-layer" id="logoDesignLayer">
+            <!-- ▼▼▼ REEMPLAZAR ACÁ: logo versión diseño ▼▼▼ -->
+            <img src="assets/logo1.png" alt="Logo — versión diseño">
+            <!-- ▲▲▲ -->
+        </div>
+        <div id="logoDevClip">
+            <div class="logo-layer">
+                <!-- ▼▼▼ REEMPLAZAR ACÁ: logo versión desarrollo ▼▼▼ -->
+                <img src="assets/logo2.png" alt="Logo — versión desarrollo">
+                <!-- ▲▲▲ -->
+            </div>
+        </div>
+    </div>
+
+    <div class="drag-hint" id="hint">← ARRASTRÁ EL PUNTO PARA ELEGIR →</div>
+
+    <div class="mobile-jump">
+        <button id="jumpDev">Ver a Wilson</button>
+        <button id="jumpDes">Ver a Eva</button>
+    </div>
+
+</div>
+
+<script>
+    const stage = document.getElementById('stage');
+    const devBg = document.getElementById('devBg');
+    const devPanel = document.getElementById('devPanel');
+    const desPanel = document.getElementById('desPanel');
+    const handle = document.getElementById('handle');
+    const track = document.getElementById('track');
+    const devClip = document.getElementById('devClip');
+    const desClip = document.getElementById('desClip');
+    const logoBadge = document.getElementById('logoBadge');
+    const logoDevClip = document.getElementById('logoDevClip');
+    const hint = document.getElementById('hint');
+
+    let pct = 50;
+    let dragging = false;
+
+    const wilsonInner = devPanel.querySelector('.inner');
+    const evaInner = stage.querySelector('.side-design .inner');
+    const wilsonCta = devPanel.querySelector('.cta');
+    const evaCta = stage.querySelector('.side-design .cta');
+
+    function render() {
+        devBg.style.width = pct + '%';
+        track.style.left = pct + '%';
+        handle.style.left = '0';
+        handle.setAttribute('aria-valuenow', Math.round(pct));
+
+        devClip.style.width = pct + '%';
+        desClip.style.width = (100 - pct) + '%';
+
+        const devPhotoOpacity = Math.max(0, Math.min(1, (pct - 50) / 46));
+        const desPhotoOpacity = Math.max(0, Math.min(1, (50 - pct) / 46));
+        devClip.querySelector('.photo').style.opacity = devPhotoOpacity;
+        desClip.querySelector('.photo').style.opacity = desPhotoOpacity;
+
+        const t = pct / 100;
+        const dividerX = (pct / 100) * window.innerWidth;
+        const badgeRect = logoBadge.getBoundingClientRect();
+        let devWipePx = dividerX - badgeRect.left;
+        devWipePx = Math.max(0, Math.min(badgeRect.width, devWipePx));
+        logoDevClip.style.width = devWipePx + 'px';
+
+        const d = (t - 0.5) * 2;
+        const devT = Math.max(0, d);
+        const desT = Math.max(0, -d);
+
+        const wilsonOpacity = Math.max(0, 1 - desT * 1.8);
+        const evaOpacity = Math.max(0, 1 - devT * 1.8);
+        const wilsonScale = 1 + 0.3 * devT - 0.15 * desT;
+        const evaScale = 1 + 0.3 * desT - 0.15 * devT;
+        const wilsonBlur = Math.min(8, desT * 14);
+        const evaBlur = Math.min(8, devT * 14);
+
+        const photoW = window.innerWidth <= 640 ? 46 : 36;
+        const vwPx = window.innerWidth / 100;
+        const margin = 24; // keep some breathing room from the screen edge
+
+        // Wilson: his free space runs from the screen's left edge to wherever
+        // the divider (and his photo, once it fades in) currently sits
+        const wilsonRightBoundary = dividerX - devPhotoOpacity * Math.min(photoW * vwPx, dividerX);
+        const wilsonCenterX = (margin + wilsonRightBoundary) / 2;
+        const wilsonShift = wilsonCenterX - window.innerWidth / 2;
+
+        // Eva: her free space runs from the divider (plus her photo, once visible)
+        // to the screen's right edge
+        const desLeftBoundary = dividerX + desPhotoOpacity * Math.min(photoW * vwPx, window.innerWidth - dividerX);
+        const evaCenterX = (desLeftBoundary + (window.innerWidth - margin)) / 2;
+        const evaShift = evaCenterX - window.innerWidth / 2;
+
+        evaInner.style.opacity = evaOpacity;
+        evaInner.style.filter = `blur(${evaBlur}px)`;
+        evaInner.style.transform = `translateX(${evaShift}px) scale(${evaScale})`;
+        evaInner.style.pointerEvents = evaOpacity < 0.05 ? 'none' : 'all';
+
+        wilsonInner.style.opacity = wilsonOpacity;
+        wilsonInner.style.filter = `blur(${wilsonBlur}px)`;
+        wilsonInner.style.transform = `translateX(${wilsonShift}px) scale(${wilsonScale})`;
+        wilsonInner.style.pointerEvents = wilsonOpacity < 0.05 ? 'none' : 'all';
+
+        hint.style.opacity = (pct > 6 && pct < 94) ? 0 : 1;
+    }
+
+    function setFromClientX(x) {
+        const rect = stage.getBoundingClientRect();
+        let p = ((x - rect.left) / rect.width) * 100;
+        p = Math.max(4, Math.min(96, p));
+        pct = p;
+        render();
+    }
+
+    handle.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        handle.setPointerCapture(e.pointerId);
+    });
+    window.addEventListener('pointermove', (e) => {
+        if (dragging) setFromClientX(e.clientX);
+    });
+    window.addEventListener('pointerup', () => dragging = false);
+
+    handle.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+            pct = Math.max(4, pct - 4);
+            render();
+        }
+        if (e.key === 'ArrowRight') {
+            pct = Math.min(96, pct + 4);
+            render();
+        }
+    });
+
+    document.getElementById('jumpDev').addEventListener('click', () => {
+        pct = 80;
+        render();
+    });
+    document.getElementById('jumpDes').addEventListener('click', () => {
+        pct = 20;
+        render();
+    });
+
+    window.addEventListener('resize', render);
+    render();
+</script>
+
+</body>
+</html>
